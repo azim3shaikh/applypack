@@ -10,7 +10,7 @@ async function getListener(): Promise<(req: IncomingMessage, res: ServerResponse
     if (process.env.VERCEL && !process.env.WEB_ALLOWED_HOSTS) {
       process.env.WEB_ALLOWED_HOSTS = '.vercel.app';
     }
-    listenerPromise = import('../src/web/app').then((m: { app: Hono }) => getRequestListener(m.app.fetch));
+    listenerPromise = import('../dist/web/app.js').then((m: { app: Hono }) => getRequestListener(m.app.fetch));
   }
   return listenerPromise;
 }
