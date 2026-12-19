@@ -1,27 +1,17 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createRequire } from 'node:module';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+'use strict';
 
-let listenerPromise: Promise<(req: IncomingMessage, res: ServerResponse) => Promise<void>> | null = null;
+const { createRequire } = require('node:module');
+const { getRequestListener } = require('@hono/node-server');
 
-function handlerDir(): string {
-  if (typeof __dirname === 'string') return __dirname;
-  return path.dirname(fileURLToPath(import.meta.url));
+const requireLocal = createRequire(__filename);
+
+let listenerPromise = null;
+
+function requireApp() {
+  return requireLocal('./runtime/dist/web/app.js');
 }
 
-function createLocalRequire(): NodeRequire {
-  if (typeof __filename === 'string') return createRequire(__filename);
-  return createRequire(fileURLToPath(import.meta.url));
-}
-
-function requireApp(): { app: { fetch: (request: Request, env?: unknown) => Response | Promise<Response> } } {
-  return createLocalRequire()('./runtime/dist/web/app.js') as {
-    app: { fetch: (request: Request, env?: unknown) => Response | Promise<Response> };
-  };
-}
-
-function basicAuthConfigError(): string | null {
+function basicAuthConfigError() {
   const raw = process.env.WEB_BASIC_AUTH?.trim();
   if (!raw) return null;
   const colon = raw.indexOf(':');
@@ -31,32 +21,31 @@ function basicAuthConfigError(): string | null {
   return null;
 }
 
-async function getListener(): Promise<(req: IncomingMessage, res: ServerResponse) => Promise<void>> {
+async function getListener() {
   if (!listenerPromise) {
     process.env.NODE_ENV = 'production';
     if (process.env.VERCEL && !process.env.WEB_ALLOWED_HOSTS) {
       process.env.WEB_ALLOWED_HOSTS = '.vercel.app';
     }
-    const { getRequestListener } = await import('@hono/node-server');
     const { app } = requireApp();
     listenerPromise = Promise.resolve(getRequestListener(app.fetch, { overrideGlobalObjects: false }));
   }
   return listenerPromise;
 }
 
-function sendText(res: ServerResponse, status: number, body: string): void {
+function sendText(res, status, body) {
   res.statusCode = status;
   res.setHeader('content-type', 'text/plain; charset=utf-8');
   res.end(body);
 }
 
-function requestPath(req: IncomingMessage): string {
+function requestPath(req) {
   const url = req.url ?? '/';
   const q = url.indexOf('?');
   return q === -1 ? url : url.slice(0, q);
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function handler(req, res) {
   try {
     if (requestPath(req) === '/favicon.ico') {
       res.statusCode = 204;
@@ -91,3 +80,5 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
   }
 }
+
+module.exports = handler;
