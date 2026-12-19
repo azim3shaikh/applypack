@@ -21,6 +21,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.end();
     return;
   }
+  process.env.DATABASE_URL ||= process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL;
   if (!process.env.DATABASE_URL) {
     res.statusCode = 503;
     res.setHeader('content-type', 'text/plain; charset=utf-8');
