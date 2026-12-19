@@ -30,6 +30,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     );
     return;
   }
-  const listener = await getListener();
-  await listener(req, res);
+  try {
+    const listener = await getListener();
+    await listener(req, res);
+  } catch (err) {
+    listenerPromise = null;
+    console.error('vercel handler error:', err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('content-type', 'text/plain; charset=utf-8');
+      const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      res.end(`Startup error: ${msg}`);
+    }
+  }
 }
