@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build && npm run prisma:migrate:deploy",
+  "buildCommand": "npm run build && npm run vercel:build",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "{dist/**,src/web/public/**}"
+      "includeFiles": "src/web/public/**"
     }
   },
   "rewrites": [
