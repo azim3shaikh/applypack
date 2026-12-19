@@ -107,7 +107,7 @@ if (config.WEB_BASIC_AUTH) {
     // Serving open with a warning in the log is how that goes unnoticed on
     // a host bound to 0.0.0.0 (audit 2026-09-10, SEC-7).
     logger.error('web: WEB_BASIC_AUTH is set but not user:password — refusing to start without the lock');
-    process.exit(1);
+    throw new Error('WEB_BASIC_AUTH must be user:password');
   }
 }
 
