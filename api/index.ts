@@ -6,11 +6,13 @@ let listenerPromise: Promise<(req: IncomingMessage, res: ServerResponse) => Prom
 
 async function getListener(): Promise<(req: IncomingMessage, res: ServerResponse) => Promise<void>> {
   if (!listenerPromise) {
-    process.env.NODE_ENV ||= 'production';
+    process.env.NODE_ENV = 'production';
     if (process.env.VERCEL && !process.env.WEB_ALLOWED_HOSTS) {
       process.env.WEB_ALLOWED_HOSTS = '.vercel.app';
     }
-    listenerPromise = import('../dist/web/app.js').then((m: { app: Hono }) => getRequestListener(m.app.fetch));
+    listenerPromise = import('../dist/web/app.js').then((m: { app: Hono }) =>
+      getRequestListener(m.app.fetch, { overrideGlobalObjects: false }),
+    );
   }
   return listenerPromise;
 }
