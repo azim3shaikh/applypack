@@ -10,7 +10,7 @@ async function getListener(): Promise<(req: IncomingMessage, res: ServerResponse
     if (process.env.VERCEL && !process.env.WEB_ALLOWED_HOSTS) {
       process.env.WEB_ALLOWED_HOSTS = '.vercel.app';
     }
-    listenerPromise = import('../src/web/app').then((m: { app: Hono }) => getRequestListener(m.app.fetch));
+    listenerPromise = import('../dist/web/app.js').then((m: { app: Hono }) => getRequestListener(m.app.fetch));
   }
   return listenerPromise;
 }
@@ -21,6 +21,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.end();
     return;
   }
+  process.env.DATABASE_URL ||= process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL;
   if (!process.env.DATABASE_URL) {
     res.statusCode = 503;
     res.setHeader('content-type', 'text/plain; charset=utf-8');
