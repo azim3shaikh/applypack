@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build && npm run vercel:bundle && npm run prisma:migrate:deploy",
   "functions": {
-    "api/index.ts": {
+    "api/index.js": {
       "includeFiles": "{api/runtime/**,src/web/public/**}"
     }
   },
