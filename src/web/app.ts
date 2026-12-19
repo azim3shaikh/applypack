@@ -146,6 +146,7 @@ app.use('/static/*', async (c, next) => {
 // database: served before anything that does, so an unreachable Postgres
 // cannot turn a stylesheet into a 500.
 app.use('/static/*', serveStatic({ root: './src/web/public', rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
+app.get('/favicon.ico', (c) => c.body(null, 204));
 
 // Tiny request log; also loads the employer-mode switch once, for the sidebar
 // (ADR 0049), the zone every date on the page is written in, and the language
