@@ -1,8 +1,20 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { getRequestListener } from '@hono/node-server';
 import type { Hono } from 'hono';
 
 let listenerPromise: Promise<(req: IncomingMessage, res: ServerResponse) => Promise<void>> | null = null;
+
+/** Directory of this handler after Vercel compiles `api/index.ts` (CJS or ESM). */
+function handlerDir(): string {
+  if (typeof __dirname === 'string') return __dirname;
+  return path.dirname(fileURLToPath(import.meta.url));
+}
+
+function dashboardAppModule(): string {
+  return pathToFileURL(path.join(handlerDir(), 'runtime/dist/web/app.js')).href;
+}
 
 function basicAuthConfigError(): string | null {
   const raw = process.env.WEB_BASIC_AUTH?.trim();
@@ -20,7 +32,7 @@ async function getListener(): Promise<(req: IncomingMessage, res: ServerResponse
     if (process.env.VERCEL && !process.env.WEB_ALLOWED_HOSTS) {
       process.env.WEB_ALLOWED_HOSTS = '.vercel.app';
     }
-    listenerPromise = import('../dist/web/app.js').then((m: { app: Hono }) =>
+    listenerPromise = import(dashboardAppModule()).then((m: { app: Hono }) =>
       getRequestListener(m.app.fetch, { overrideGlobalObjects: false }),
     );
   }
