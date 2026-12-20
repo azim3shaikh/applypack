@@ -1,5 +1,4 @@
 import type { Document, Element } from '@xmldom/xmldom';
-import { getDocumentProxy } from 'unpdf';
 import { parseDocumentXml, W_NS } from './docx-text';
 import { FONT_NAMES, readPdfGeometry } from './pdf-geometry';
 import { readLayout, type PdfLayout } from './pdf-layout';
@@ -213,6 +212,7 @@ interface TextItem {
 export async function inferFromPdf(bytes: Buffer): Promise<InferredStyle> {
   let doc;
   try {
+    const { getDocumentProxy } = await import('unpdf');
     doc = await getDocumentProxy(new Uint8Array(bytes), FONT_NAMES);
   } catch {
     return blankStyle();

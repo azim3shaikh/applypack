@@ -1,4 +1,3 @@
-import { extractText, getDocumentProxy } from 'unpdf';
 import { ResumeTextError } from './docx-text';
 import { joinWrapped } from './structure-from-text';
 
@@ -23,6 +22,7 @@ const FULL_LINE_SHARE = 0.9;
 const MIN_PAGE_CHARS = 60;
 
 export async function pdfToText(bytes: Buffer): Promise<string> {
+  const { extractText, getDocumentProxy } = await import('unpdf');
   let doc;
   try {
     doc = await getDocumentProxy(new Uint8Array(bytes));

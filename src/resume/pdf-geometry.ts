@@ -1,5 +1,3 @@
-import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
-
 /*
  * What a PDF resume looks like on its page, read off pdf.js: every text item
  * with its place, size, weight and — character by character — its colour,
@@ -90,6 +88,7 @@ export async function readPdfGeometry(bytes: Buffer): Promise<PdfPage[] | null> 
   let doc;
   let ops: OpCodes;
   try {
+    const { getDocumentProxy, getResolvedPDFJS } = await import('unpdf');
     doc = await getDocumentProxy(new Uint8Array(bytes), FONT_NAMES);
     // The operator table sits in pdf.js itself; its ESM-only entry is out of a CommonJS build's reach.
     ops = (await getResolvedPDFJS()).OPS as unknown as OpCodes;
