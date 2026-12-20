@@ -1,0 +1,6 @@
+node_modules
+dist
+api/runtime
+api/_runtime
+.env
+.DS_Store
