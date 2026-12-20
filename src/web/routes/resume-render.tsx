@@ -13,7 +13,7 @@ import { knobsFrom, readKnobs, SECTION_KEYS, sectionName, unknownSections, type 
 import { DOCX_MIME } from '../../resume/docx-write';
 import { contentDisposition } from '../../resume/draft-document';
 import { renderDocx } from '../../resume/render/clean-docx';
-import { PDF_MIME, renderPdf } from '../../resume/render/clean-pdf';
+import { PDF_MIME } from '../../resume/render/clean-pdf-meta';
 import { droppedByRender } from '../../resume/render/sections';
 import { docxStructure } from '../../resume/docx-structure';
 import { docxToText } from '../../resume/docx-text';
@@ -137,7 +137,7 @@ resumeRenderRoute.post('/resumes/:id/render', async (c) => {
 
   if (mode === 'docx' || mode === 'pdf') {
     const started = Date.now();
-    const bytes = mode === 'docx' ? await renderDocx(ctx.structure, knobs) : await renderPdf(ctx.structure, knobs);
+    const bytes = mode === 'docx' ? await renderDocx(ctx.structure, knobs) : await (await import('../../resume/render/clean-pdf.js')).renderPdf(ctx.structure, knobs);
     logger.info({ id: resume.id, format: mode, bytes: bytes.length, ms: Date.now() - started }, 'resume: rendered clean');
     return download(bytes, versionFileName(`${resume.name} clean`, resume.version, mode), mode === 'docx' ? DOCX_MIME : PDF_MIME);
   }

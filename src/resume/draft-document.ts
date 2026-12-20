@@ -3,7 +3,6 @@ import { docxToText, legacyDocxText } from './docx-text';
 import { patchDocx } from './docx-patch';
 import { structureFromText, type TextLayout } from './structure-from-text';
 import { drawDocx } from './render/clean-docx';
-import { drawPdf } from './render/clean-pdf';
 import type { RenderKnobs } from './render/knobs';
 import { planLines, planRender, planToText, type PlanOptions, type RenderPlan } from './render/sections';
 import { t } from '../i18n/t';
@@ -96,6 +95,7 @@ export function patchBase(original: Buffer, input: Pick<DraftInput, 'baseText' |
 
 /** The clean .pdf of the draft; the user's own .docx has no PDF of ours (the route prints or converts it). */
 export async function draftPdf(input: DraftInput): Promise<Buffer> {
+  const { drawPdf } = await import('./render/clean-pdf.js');
   return drawPdf(cleanPlan(input.text, input.knobs, input.layout ?? null, { fold: true }), input.knobs);
 }
 

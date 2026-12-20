@@ -5,7 +5,7 @@ import { getResume, getResumeOriginal } from '../../resume/store';
 import { resumeStyle } from '../resume-style';
 import { knobsFrom } from '../../resume/render/knobs';
 import { DOCX_MIME } from '../../resume/docx-write';
-import { PDF_MIME } from '../../resume/render/clean-pdf';
+import { PDF_MIME } from '../../resume/render/clean-pdf-meta';
 import {
   contentDisposition,
   documentFileName,

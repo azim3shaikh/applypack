@@ -2,8 +2,7 @@ import { join } from 'node:path';
 import PDFDocument from 'pdfkit';
 import type { JsonResume } from '../json-resume';
 import { planRender, type RenderPlan, type Run } from './sections';
-import { BUNDLED_FAMILY, isMetricTwin, lookFor, type RenderKnobs } from './knobs';
-import { t } from '../../i18n/t';
+import { lookFor, type RenderKnobs } from './knobs';
 
 /*
  * The clean single-column .pdf (ADR 0039), the twin of clean-docx.ts: the same
@@ -22,7 +21,7 @@ import { t } from '../../i18n/t';
  *   change: `{"Producer":"","Creator":"","Title":"…","Author":"…"}`.
  */
 
-export const PDF_MIME = 'application/pdf';
+export { PDF_MIME, typefaceNote } from './clean-pdf-meta';
 
 const FONT_DIR = join(__dirname, '..', 'fonts');
 const REGULAR = join(FONT_DIR, 'LiberationSans-Regular.ttf');
@@ -268,15 +267,4 @@ export async function drawPdf(plan: RenderPlan, knobs: RenderKnobs): Promise<Buf
 
   doc.end();
   return done;
-}
-
-/**
- * The sentence the page shows about the typeface: the PDF cannot embed the
- * user's Arial (we do not have it and could not redistribute it), so it says
- * what it did instead — and whether that is the same width or merely close.
- * A file already set in the bundled face is told so, not compared with itself.
- */
-export function typefaceNote(family: string): string {
-  if (family.trim().toLowerCase() === BUNDLED_FAMILY.toLowerCase()) return t('render.typeface.bundled', { family: BUNDLED_FAMILY });
-  return t(isMetricTwin(family) ? 'render.typeface.same' : 'render.typeface.close', { bundled: BUNDLED_FAMILY, family });
 }

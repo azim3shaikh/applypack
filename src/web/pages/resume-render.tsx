@@ -6,7 +6,7 @@ import type { FlashMessage } from '../flash';
 import type { JsonResume } from '../../resume/json-resume';
 import { structureCoverage } from '../../resume/json-resume';
 import { LIMITS, SECTION_KEYS, sectionName, type RenderKnobs } from '../../resume/render/knobs';
-import { typefaceNote } from '../../resume/render/clean-pdf';
+import { typefaceNote } from '../../resume/render/clean-pdf-meta';
 import type { ParseWarning } from '../../resume/parse-warnings';
 import type { MessageKey } from '../../i18n/catalog';
 import { t } from '../../i18n/t';

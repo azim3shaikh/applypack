@@ -8,7 +8,7 @@ import { DOCX_MIME } from '../../resume/docx-write';
 import { contentDisposition, packFileName } from '../../resume/draft-document';
 import { asRewrites, loadLineDiff } from '../../resume/line-diff';
 import { readKeywords } from '../../resume/prompts';
-import { PDF_MIME } from '../../resume/render/clean-pdf';
+import { PDF_MIME } from '../../resume/render/clean-pdf-meta';
 import { getPackSettings } from '../../settings';
 import { packSpendHint } from '../cost-hint';
 import { flashRedirect } from '../flash';
