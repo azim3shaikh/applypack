@@ -5,27 +5,27 @@ const path = require('node:path');
 const { getRequestListener } = require('@hono/node-server');
 
 // Literal path so Vercel's file tracer can follow the dashboard into the bundle.
-if (false) require('./_runtime/dist/web/app.js');
+if (false) require('../vercel-bundle/dist/web/app.js');
 
 let listenerPromise = null;
 
 function appModulePath() {
   const candidates = [
-    path.join(__dirname, '_runtime', 'dist', 'web', 'app.js'),
-    path.join(process.cwd(), 'api', '_runtime', 'dist', 'web', 'app.js'),
+    path.join(__dirname, '..', 'vercel-bundle', 'dist', 'web', 'app.js'),
+    path.join(process.cwd(), 'vercel-bundle', 'dist', 'web', 'app.js'),
   ];
   for (const file of candidates) {
     if (fs.existsSync(file)) return file;
   }
   const listed = [];
-  for (const dir of [__dirname, path.join(__dirname, '_runtime'), path.join(process.cwd(), 'api')]) {
+  for (const dir of [path.join(__dirname, '..'), path.join(process.cwd(), 'vercel-bundle'), process.cwd()]) {
     try {
       listed.push(`${dir}: ${fs.readdirSync(dir).join(', ')}`);
     } catch {
       listed.push(`${dir}: (missing)`);
     }
   }
-  throw new Error(`Cannot find _runtime/dist/web/app.js. Looked in:\n${listed.join('\n')}`);
+  throw new Error(`Cannot find vercel-bundle/dist/web/app.js. Looked in:\n${listed.join('\n')}`);
 }
 
 function basicAuthConfigError() {

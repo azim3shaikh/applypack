@@ -2,5 +2,8 @@ node_modules
 dist
 api/runtime
 api/_runtime
+vercel-bundle
 .env
 .DS_Store
+Dockerfile
+docker-compose.yml

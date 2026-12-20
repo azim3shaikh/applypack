@@ -146,7 +146,7 @@ app.use('/static/*', async (c, next) => {
 // Static files (the browser modules of ADR 0010 among them) never touch the
 // database: served before anything that does, so an unreachable Postgres
 // cannot turn a stylesheet into a 500.
-const STATIC_ROOT = existsSync('./src/web/public') ? './src/web/public' : './api/_runtime/public';
+const STATIC_ROOT = existsSync('./src/web/public') ? './src/web/public' : './vercel-bundle/public';
 app.use('/static/*', serveStatic({ root: STATIC_ROOT, rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
 app.get('/favicon.ico', (c) => c.body(null, 204));
 

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const dest = path.join(root, 'api', '_runtime');
+const dest = path.join(root, 'vercel-bundle');
 
 if (!fs.existsSync(path.join(root, 'dist', 'web', 'app.js'))) {
   throw new Error('dist/web/app.js missing — run npm run build first');

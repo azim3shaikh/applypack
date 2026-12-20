@@ -9,7 +9,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const appJs = path.join('api', '_runtime', 'dist', 'web', 'app.js');
+const appJs = path.join('vercel-bundle', 'dist', 'web', 'app.js');
 if (!fs.existsSync(appJs)) {
   console.error('Missing', appJs, '— run: npm run build && npm run vercel:bundle');
   process.exit(1);
