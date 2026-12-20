@@ -10,7 +10,7 @@
     "url": "https://github.com/applypack/applypack.git"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": "24.x"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('src/resume/fonts', 'dist/resume/fonts', { recursive: true })\" && node -e \"if (process.env.VERCEL) require('./scripts/vercel-bundle.cjs')\"",
