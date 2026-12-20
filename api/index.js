@@ -56,6 +56,27 @@ function sendText(res, status, body) {
   res.end(body);
 }
 
+function cleanEnv(value) {
+  return String(value ?? '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '');
+}
+
+function postgresUrlFromEnv() {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.POSTGRES_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+    process.env.DATABASE_URL_UNPOOLED,
+  ];
+  for (const raw of candidates) {
+    const value = cleanEnv(raw);
+    if (value.startsWith('postgresql://') || value.startsWith('postgres://')) return value;
+  }
+  return '';
+}
+
 function requestPath(req) {
   const url = req.url ?? '/';
   const q = url.indexOf('?');
@@ -70,15 +91,16 @@ async function handler(req, res) {
       return;
     }
 
-    process.env.DATABASE_URL ||= process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL;
-    if (!process.env.DATABASE_URL) {
+    const dbUrl = postgresUrlFromEnv();
+    if (!dbUrl) {
       sendText(
         res,
         503,
-        'ApplyPack requires DATABASE_URL (Postgres 16). Set DATABASE_URL in Vercel → Settings → Environment Variables and redeploy.',
+        'ApplyPack requires DATABASE_URL as a postgres:// or postgresql:// connection string. Set it in Vercel → Settings → Environment Variables (Production) and redeploy.',
       );
       return;
     }
+    process.env.DATABASE_URL = dbUrl;
 
     const authErr = basicAuthConfigError();
     if (authErr) {
