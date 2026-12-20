@@ -3,7 +3,7 @@
   "buildCommand": "npm run build && npm run vercel:bundle && npm run prisma:migrate:deploy",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{api/runtime/**,src/web/public/**}"
+      "includeFiles": "api/_runtime/**"
     }
   },
   "rewrites": [

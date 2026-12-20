@@ -1,6 +1,7 @@
 node_modules/
 dist/
 api/runtime/
+api/_runtime/
 .env
 .vercel/
 .DS_Store

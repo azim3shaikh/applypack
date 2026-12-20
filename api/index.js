@@ -1,14 +1,31 @@
 'use strict';
 
-const { createRequire } = require('node:module');
+const fs = require('node:fs');
+const path = require('node:path');
 const { getRequestListener } = require('@hono/node-server');
 
-const requireLocal = createRequire(__filename);
+// Literal path so Vercel's file tracer can follow the dashboard into the bundle.
+if (false) require('./_runtime/dist/web/app.js');
 
 let listenerPromise = null;
 
-function requireApp() {
-  return requireLocal('./runtime/dist/web/app.js');
+function appModulePath() {
+  const candidates = [
+    path.join(__dirname, '_runtime', 'dist', 'web', 'app.js'),
+    path.join(process.cwd(), 'api', '_runtime', 'dist', 'web', 'app.js'),
+  ];
+  for (const file of candidates) {
+    if (fs.existsSync(file)) return file;
+  }
+  const listed = [];
+  for (const dir of [__dirname, path.join(__dirname, '_runtime'), path.join(process.cwd(), 'api')]) {
+    try {
+      listed.push(`${dir}: ${fs.readdirSync(dir).join(', ')}`);
+    } catch {
+      listed.push(`${dir}: (missing)`);
+    }
+  }
+  throw new Error(`Cannot find _runtime/dist/web/app.js. Looked in:\n${listed.join('\n')}`);
 }
 
 function basicAuthConfigError() {
@@ -27,7 +44,7 @@ async function getListener() {
     if (process.env.VERCEL && !process.env.WEB_ALLOWED_HOSTS) {
       process.env.WEB_ALLOWED_HOSTS = '.vercel.app';
     }
-    const { app } = requireApp();
+    const { app } = require(appModulePath());
     listenerPromise = Promise.resolve(getRequestListener(app.fetch, { overrideGlobalObjects: false }));
   }
   return listenerPromise;

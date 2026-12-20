@@ -4,6 +4,7 @@
  * app.request() against it in-process, which is how every route gets an
  * automated request without a browser (TASKS §20 route-smoke-ci).
  */
+import { existsSync } from 'node:fs';
 import { missingKind, missingPage } from './pages/missing';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
@@ -145,7 +146,8 @@ app.use('/static/*', async (c, next) => {
 // Static files (the browser modules of ADR 0010 among them) never touch the
 // database: served before anything that does, so an unreachable Postgres
 // cannot turn a stylesheet into a 500.
-app.use('/static/*', serveStatic({ root: './src/web/public', rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
+const STATIC_ROOT = existsSync('./src/web/public') ? './src/web/public' : './api/_runtime/public';
+app.use('/static/*', serveStatic({ root: STATIC_ROOT, rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
 app.get('/favicon.ico', (c) => c.body(null, 204));
 
 // Tiny request log; also loads the employer-mode switch once, for the sidebar
